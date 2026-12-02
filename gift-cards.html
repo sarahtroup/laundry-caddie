@@ -34,9 +34,17 @@
     <div class="container narrow">
       <h1>Buy a Laundry Caddie gift card</h1>
       <p><strong>Gift it. Keep it. Take laundry day off.</strong></p>
-      <p><strong>Holiday special: Save $50 on a $100 Laundry Caddie gift card.</strong> Pay just $50 and give someone $100 to use toward by-the-pound wash &amp; fold. Gift it or keep it for yourself!</p>
-      <p><strong>Prefer weekly service?</strong> Save $50 on your first month of a weekly laundry plan.</p>
-      <p>Promotion ends <time datetime="2026-12-23">December 23, 2026</time>. Gift cards do not expire.</p>
+      <section id="holiday-offers" aria-labelledby="holiday-offers-title" hidden>
+        <h2 id="holiday-offers-title">Holiday gift card offers</h2>
+        <p>Give someone a break from laundry, or take one yourself!</p>
+        <ul>
+          <li><strong>Pay $50</strong> for a $100 gift card.</li>
+          <li><strong>Pay $100</strong> for a $159 gift card.</li>
+          <li><strong>Pay $125</strong> for a $189 gift card.</li>
+        </ul>
+        <p>Discounts apply automatically through <time datetime="2026-12-23">December 23, 2026</time>, Eastern time.</p>
+      </section>
+      <p>Choose a preset or enter a custom amount. Custom gift cards are sold at face value. Gift cards do not expire.</p>
       <p>We serve Downtown Jacksonville, Springfield, San Marco, Miramar, San Jose, Beauclerc, Riverside, Avondale, Murray Hill, Ortega, and the Southside. Check with us about other areas before purchasing at <a href="mailto:laundrycaddie@arcjacksonville.org">laundrycaddie@arcjacksonville.org</a>.</p>
       <h2>How to use your gift card</h2>
       <ul>
@@ -63,6 +71,11 @@
   </footer>
   <script src="script.js?v=thursday-pickup" defer></script>
   <script>
+    (function () {
+      var holidayOffers = document.getElementById("holiday-offers");
+      var holidayCutoff = Date.parse("2026-12-24T00:00:00-05:00");
+      holidayOffers.hidden = Date.now() >= holidayCutoff;
+    })();
     (function () {
       var target = document.querySelector(".gift-up-target");
       var help = document.getElementById("gift-help");
