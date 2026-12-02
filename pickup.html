@@ -18,7 +18,6 @@
     .pickup-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.2rem; }
     .pickup-consent { display: flex; gap: .55rem; align-items: baseline; margin-top: 1rem; }
     .pickup-confirmation { border-top: 4px solid #005e85; }
-    .pickup-demo { background: var(--tint); border-radius: var(--radius); padding: .75rem 1rem; }
   </style>
 </head>
 <body>
@@ -49,9 +48,7 @@
     <div class="container">
       <div class="pickup-content">
         <h1>Request a laundry pickup</h1>
-        <p>See what you’ll be able to include in a pickup request.</p>
-        <p class="pickup-demo">Online requests are coming soon. You can try this form with sample details. Nothing is sent or saved.</p>
-        <form id="pickup-preview" class="pickup-card" autocomplete="off">
+        <form id="pickup-request" class="pickup-card" method="post" data-endpoint="" autocomplete="off">
           <section id="pickup-details" aria-labelledby="pickup-details-title">
             <p class="eyebrow">Step 1 of 2</p>
             <h2 id="pickup-details-title" tabindex="-1">Contact and pickup details</h2>
@@ -88,14 +85,15 @@
             <label class="pickup-consent"><input type="checkbox" name="agreement" required> I have read and agree to the care standards.</label>
             <div class="pickup-actions">
               <button class="btn btn-secondary" type="button" id="pickup-back">Back</button>
-              <button class="btn" type="submit" disabled>Preview confirmation</button>
+              <button class="btn" type="submit" disabled>Submit request</button>
             </div>
+            <p id="pickup-status" class="form-status" role="status"></p>
           </section>
         </form>
         <section id="pickup-confirmation" class="pickup-card pickup-confirmation" aria-labelledby="pickup-confirmation-title" hidden>
-          <h2 id="pickup-confirmation-title" tabindex="-1">Pickup request preview complete</h2>
-          <p class="pickup-demo">No request was sent or saved.</p>
-          <div class="pickup-actions"><button class="btn btn-secondary" type="button" id="pickup-restart">Try another request</button></div>
+          <h2 id="pickup-confirmation-title" tabindex="-1">Pickup request received</h2>
+          <p>We’ll email you to follow up on your request.</p>
+          <div class="pickup-actions"><button class="btn btn-secondary" type="button" id="pickup-restart">Make another request</button></div>
         </section>
       </div>
     </div>
@@ -116,7 +114,11 @@
 
   <script src="script.js?v=thursday-pickup" defer></script>
   <script>
-    const form = document.getElementById("pickup-preview");
+    const form = document.getElementById("pickup-request");
+    const endpoint = form.dataset.endpoint;
+    const status = document.getElementById("pickup-status");
+    const submit = form.querySelector('button[type="submit"]');
+    const back = document.getElementById("pickup-back");
     const details = document.getElementById("pickup-details");
     const service = document.getElementById("pickup-service");
     const home = document.getElementById("pickup-home");
@@ -141,17 +143,47 @@
     form.elements.agreement.disabled = true;
     for (const field of business.querySelectorAll("input, select, textarea")) field.disabled = true;
     document.getElementById("pickup-next").addEventListener("click", continueToService);
-    document.getElementById("pickup-back").addEventListener("click", () => setStep(false));
-    form.querySelector('button[type="submit"]').disabled = false;
-    form.addEventListener("submit", (event) => {
+    back.addEventListener("click", () => setStep(false));
+    submit.disabled = false;
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!details.hidden) {
         continueToService();
         return;
       }
-      form.hidden = true;
-      confirmation.hidden = false;
-      document.getElementById("pickup-confirmation-title").focus();
+      if (submit.disabled) return;
+      if (!endpoint) {
+        status.textContent = "Online submission is unavailable. Please contact laundrycaddie@arcjacksonville.org.";
+        return;
+      }
+
+      const request = new FormData(form);
+      // The first step is disabled on this screen, so include its validated fields explicitly.
+      for (const field of details.querySelectorAll("input, select, textarea")) {
+        if (field.name && field.value) request.set(field.name, field.value);
+      }
+      request.set("agreement", "I have read and agree to the care standards.");
+      submit.disabled = true;
+      back.disabled = true;
+      status.textContent = "Sending your request…";
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          body: request,
+          headers: { Accept: "application/json" }
+        });
+        if (!response.ok) throw new Error("Pickup request was not accepted");
+        status.textContent = "";
+        form.hidden = true;
+        confirmation.hidden = false;
+        document.getElementById("pickup-confirmation-title").focus();
+      } catch {
+        status.textContent = "We couldn’t confirm your request. You can try again or contact laundrycaddie@arcjacksonville.org.";
+      } finally {
+        submit.disabled = false;
+        back.disabled = false;
+      }
     });
     document.getElementById("pickup-restart").addEventListener("click", () => {
       form.reset();
