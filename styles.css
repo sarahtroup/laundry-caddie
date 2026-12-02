@@ -479,6 +479,27 @@ input[aria-invalid="true"] { border-color: #b42318; }
   }
 }
 
+/* Mission portrait */
+.mission-panel {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
+.mission-panel img {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  justify-self: center;
+  border-radius: var(--radius-sm);
+}
+@media (min-width: 760px) {
+  .mission-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+    gap: 2rem;
+  }
+}
+
 /* Homepage hero photo and bag examples */
 .hero-photo img {
   display: block;
