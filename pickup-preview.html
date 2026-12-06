@@ -87,8 +87,11 @@
                 <option>Other</option>
               </select>
             </label>
-            <label class="field">Referred by (optional)<input name="referred_by" type="text"></label>
-            <label class="field">Comments (optional)<textarea name="instructions" rows="2"></textarea></label>
+            <div class="field">
+              <label for="pickup-comments">Comments (optional)</label>
+              <small id="pickup-comments-hint">Referred by a friend? Include their name here.</small>
+              <textarea id="pickup-comments" name="instructions" rows="2" aria-describedby="pickup-comments-hint"></textarea>
+            </div>
             <div class="pickup-actions"><button class="btn" type="button" id="pickup-next">Continue</button></div>
           </section>
           <section id="pickup-service" aria-labelledby="pickup-service-title" hidden>
