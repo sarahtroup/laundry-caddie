@@ -69,6 +69,15 @@
     .holiday-banner-pause[aria-pressed="true"] ~ .holiday-banner-link .holiday-banner-track {
       animation-play-state: paused;
     }
+    .referral-banner {
+      margin: 0;
+      padding: 0.65rem 1rem;
+      background: var(--primary-dark);
+      color: var(--white);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    .referral-banner a { color: inherit; font-weight: 700; text-decoration: underline; }
     @keyframes holiday-scroll { to { transform: translateX(-50%); } }
     @media (prefers-reduced-motion: reduce) {
       .holiday-banner-pause,
@@ -167,7 +176,22 @@
         holidayBannerPause.setAttribute("aria-pressed", String(!paused));
         holidayBannerPause.textContent = paused ? "Pause" : "Play";
       });
+      document.addEventListener("DOMContentLoaded", () => {
+        const referralFaq = document.getElementById("referral-faq");
+        const referralLink = document.querySelector(".referral-banner a");
+        const openReferralFaq = () => { referralFaq.open = true; };
+        const openLinkedFaq = () => {
+          if (location.hash === referralLink.hash) openReferralFaq();
+        };
+        referralLink.addEventListener("click", openReferralFaq);
+        window.addEventListener("hashchange", openLinkedFaq);
+        openLinkedFaq();
+      });
     </script>
+    <p class="referral-banner">
+      <strong>Refer a friend. Earn $50 off.</strong>
+      <a href="#referral-faq">Learn how <span aria-hidden="true">→</span></a>
+    </p>
     <!-- 1. HERO -->
     <section id="top" class="hero" aria-labelledby="hero-title">
       <div class="container hero-inner">
@@ -369,6 +393,13 @@
         <p class="eyebrow center">FAQ</p>
         <h2 id="faq-title" class="center">Questions, answered</h2>
         <div class="faq-list">
+          <details id="referral-faq">
+            <summary>How do referrals work?</summary>
+            <div class="faq-body">
+              <p>Your friend gets 50% off their first bill for by-the-pound laundry or a weekly plan. Once they pay, you get $50 off your next bill. This offer cannot be combined with other promotions.</p>
+              <p><a href="mailto:laundrycaddie@arcjacksonville.org?subject=Laundry%20Caddie%20referral%20code">Email us for a referral code.</a></p>
+            </div>
+          </details>
           <details>
             <summary>How much does it cost?</summary>
             <div class="faq-body">
