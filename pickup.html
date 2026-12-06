@@ -61,10 +61,29 @@
             <label class="field">Pickup address (street, city, state)<input name="address" type="text"  required></label>
             <div class="pickup-row">
               <label class="field">ZIP code<input name="zip" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="Enter a five-digit ZIP code" required></label>
-              <label class="field">Area of town<select name="area" required><option value="">Select an option</option><option>Downtown, San Marco</option><option>Miramar/San Jose</option><option>Riverside area</option><option>Southside</option><option>College campus</option><option>Other area</option></select></label>
+              <label class="field">Area of town
+                <select name="area" required>
+                  <option value="">Select an option</option>
+                  <option>Downtown/Springfield</option>
+                  <option>San Marco/Miramar</option>
+                  <option>San Jose/Beauclerc</option>
+                  <option>Riverside/Ortega</option>
+                  <option>Southside</option>
+                </select>
+              </label>
               <label class="field">Preferred pickup day (optional)<select name="day" ><option value="">Select an option</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday (occasional availability)</option></select></label>
               <label class="field">Is this a home or business?<select name="type" required><option value="">Select an option</option><option>Home</option><option>Business</option></select></label>
             </div>
+            <label class="field">How did you hear about us? (optional)
+              <select name="referral_source">
+                <option value="">Select an option</option>
+                <option>Friend</option>
+                <option>Search engine</option>
+                <option>Social media</option>
+                <option>Sign</option>
+                <option>Other</option>
+              </select>
+            </label>
             <label class="field">Pickup instructions (optional)<textarea name="instructions" rows="2"></textarea></label>
             <div class="pickup-actions"><button class="btn" type="button" id="pickup-next">Continue</button></div>
           </section>
