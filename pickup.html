@@ -48,7 +48,7 @@
     <div class="container">
       <div class="pickup-content">
         <h1>Request a laundry pickup</h1>
-        <form id="pickup-request" class="pickup-card" method="post" data-endpoint="https://formsubmit.co/ajax/laundrycaddie@arcjacksonville.org" autocomplete="off">
+        <form id="pickup-request" class="pickup-card" method="post" data-endpoint="https://formspree.io/f/mljbqzgr" autocomplete="off">
           <section id="pickup-details" aria-labelledby="pickup-details-title">
             <p class="eyebrow">Step 1 of 2</p>
             <h2 id="pickup-details-title" tabindex="-1">Contact and pickup details</h2>
@@ -195,7 +195,6 @@
       }
       request.set("agreement", "I have read and agree to the care standards.");
       request.set("_subject", "New Laundry Caddie pickup request");
-      request.set("_template", "table");
       emailFallback.hidden = true;
       emailLink.removeAttribute("href");
       submit.disabled = true;
@@ -205,11 +204,11 @@
       try {
         const response = await fetch(endpoint, {
           method: "POST",
-          body: JSON.stringify(Object.fromEntries(request)),
-          headers: { Accept: "application/json", "Content-Type": "application/json" }
+          body: request,
+          headers: { Accept: "application/json" }
         });
         const result = await response.json();
-        if (!response.ok || (result.success !== true && result.success !== "true")) {
+        if (!response.ok || result.ok !== true) {
           throw new Error("Pickup request was not accepted");
         }
         status.textContent = "";
