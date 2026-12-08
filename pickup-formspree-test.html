@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#005e85">
+  <title>Formspree Pickup Test | Laundry Caddie</title>
+  <link rel="stylesheet" href="styles.css?v=laundry-caddie-photos">
+  <style>
+    .pickup-page { padding-block: clamp(1.5rem, 5vw, 3rem); }
+    .pickup-content { max-width: 44rem; margin-inline: auto; }
+    .pickup-content h1 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: .4rem; }
+    .pickup-content h2 { font-size: 1.35rem; }
+    .pickup-card { background: white; border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(1rem, 4vw, 2rem); }
+    .pickup-row { display: grid; gap: .8rem; }
+    @media (min-width: 620px) { .pickup-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pickup-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.2rem; }
+    .pickup-consent { display: flex; gap: .55rem; align-items: baseline; margin-top: 1rem; }
+    .pickup-confirmation { border-top: 4px solid #005e85; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="Laundry Caddie home">
+        <img src="assets/laundry-caddie-logo.webp" alt="" width="480" height="145">
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="nav-toggle-label">Menu</span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="./#how-it-works">How it works</a></li>
+          <li><a href="./#pricing">Pricing</a></li>
+          <li><a href="./#gift-cards">Gift cards</a></li>
+          <li><a href="./#business">For businesses</a></li>
+          <li><a href="./#faq">FAQ</a></li>
+          <li><a class="btn btn-small" href="pickup.html" aria-current="page">Schedule a Pickup</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="section pickup-page">
+    <div class="container">
+      <div class="pickup-content">
+        <h1>Formspree pickup test</h1>
+        <p class="pickup-demo">Staff test only. Enter sample information. This sends a test submission to Formspree. No pickup will be scheduled.</p>
+        <form id="pickup-request" class="pickup-card" method="post" data-endpoint="https://formspree.io/f/mljbqzgr" autocomplete="off">
+          <section id="pickup-details" aria-labelledby="pickup-details-title">
+            <p class="eyebrow">Step 1 of 2</p>
+            <h2 id="pickup-details-title" tabindex="-1">Contact and pickup details</h2>
+            <div class="pickup-row">
+              <label class="field">First name<input name="first" type="text"  required></label>
+              <label class="field">Last name<input name="last" type="text"  required></label>
+              <label class="field">Email address<input name="email" type="email"  required></label>
+              <label class="field">Phone number<input name="phone" type="tel"  required></label>
+            </div>
+            <label class="field">Pickup address (street, city, state)<input name="address" type="text"  required></label>
+            <div class="pickup-row">
+              <label class="field">ZIP code<input name="zip" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="Enter a five-digit ZIP code" required></label>
+              <label class="field">Area of town
+                <select name="area" required>
+                  <option value="">Select an option</option>
+                  <option>Downtown/Springfield</option>
+                  <option>San Marco/Miramar</option>
+                  <option>San Jose/Beauclerc</option>
+                  <option>Riverside/Ortega</option>
+                  <option>Southside</option>
+                </select>
+              </label>
+              <label class="field">Preferred pickup day (optional)<select name="day" ><option value="">Select an option</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday (occasional availability)</option></select></label>
+              <label class="field">Is this a home or business?<select name="type" required><option value="">Select an option</option><option>Home</option><option>Business</option></select></label>
+            </div>
+            <label class="field">How did you hear about us? (optional)
+              <select name="referral_source">
+                <option value="">Select an option</option>
+                <option>Friend</option>
+                <option>Search engine</option>
+                <option>Social media</option>
+                <option>Sign</option>
+                <option>Other</option>
+              </select>
+            </label>
+            <div class="field">
+              <label for="pickup-comments">Comments (optional)</label>
+              <small id="pickup-comments-hint">Referred by a friend? Include their name here.</small>
+              <textarea id="pickup-comments" name="instructions" rows="2" aria-describedby="pickup-comments-hint"></textarea>
+            </div>
+            <div class="pickup-actions"><button class="btn" type="button" id="pickup-next">Continue</button></div>
+          </section>
+          <section id="pickup-service" aria-labelledby="pickup-service-title" hidden>
+            <p class="eyebrow">Step 2 of 2</p>
+            <h2 id="pickup-service-title" tabindex="-1">Service details and care standards</h2>
+            <div id="pickup-home" hidden>
+              <p>We wash clothes, sheets, and towels with fragrance-free, hypoallergenic detergent, a color-catcher sheet, and detergent booster. We dry on medium heat. Please keep delicates and specialty-care items at home.</p>
+              <p>Empty pockets and pre-treat stubborn stains. Send your preferred detergent or hangers if needed. Leave out anything soiled with pee, poop, or puke.</p>
+            </div>
+            <div id="pickup-business" hidden>
+              <label class="field">Business name<input name="business" type="text"  required></label>
+              <label class="field">How often do you need service?<select name="frequency" required><option value="">Select an option</option><option>Occasional pickup</option><option>Request a quote for a large order or ongoing service</option></select></label>
+              <label class="field">What do you need washed? (optional)<textarea name="linens" rows="2" placeholder="For example, towels, sheets, or table linens"></textarea></label>
+              <p>We wash towels and linens for fitness studios, salons, cafés, and short-term rentals. Café linens must be free of grease and cooking oil. We don’t accept restaurant laundry.</p>
+              <p>We use professional-grade detergent, nonbleach sanitizer, and oxygen bleach. Tell us if you need different products. Occasional commercial orders are $2 per pound up to 100 pounds per month. Request a quote for larger or ongoing orders.</p>
+            </div>
+            <label class="pickup-consent"><input type="checkbox" name="agreement" required> I have read and agree to the care standards.</label>
+            <div class="pickup-actions">
+              <button class="btn btn-secondary" type="button" id="pickup-back">Back</button>
+              <button class="btn" type="submit" disabled>Send test request</button>
+            </div>
+            <p id="pickup-status" class="form-status" role="status"></p>
+          </section>
+        </form>
+        <section id="pickup-confirmation" class="pickup-card pickup-confirmation" aria-labelledby="pickup-confirmation-title" hidden>
+          <h2 id="pickup-confirmation-title" tabindex="-1">Formspree accepted the test</h2>
+          <p>Check Formspree Submissions and the Laundry Caddie inbox to verify delivery.</p>
+          <div class="pickup-actions"><button class="btn btn-secondary" type="button" id="pickup-restart">Make another request</button></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-brand">Laundry Caddie</p>
+        <p>Laundry made easy. Lives made better.</p>
+      </div>
+      <div>
+        <p>Laundry Caddie is a social enterprise of <a href="https://arcjacksonville.org/">The Arc Jacksonville</a>, creating paid jobs for adults with intellectual and developmental differences.</p>
+        <p>&copy; <span id="year">2026</span> The Arc Jacksonville. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js?v=thursday-pickup" defer></script>
+  <script>
+    const form = document.getElementById("pickup-request");
+    const endpoint = form.dataset.endpoint;
+    const status = document.getElementById("pickup-status");
+    const submit = form.querySelector('button[type="submit"]');
+    const back = document.getElementById("pickup-back");
+    const details = document.getElementById("pickup-details");
+    const service = document.getElementById("pickup-service");
+    const home = document.getElementById("pickup-home");
+    const business = document.getElementById("pickup-business");
+    const confirmation = document.getElementById("pickup-confirmation");
+    function setStep(showService) {
+      status.textContent = "";
+      const commercial = form.elements.namedItem("type").value === "Business";
+      details.hidden = showService;
+      service.hidden = !showService;
+      home.hidden = commercial;
+      business.hidden = !commercial;
+      for (const field of details.querySelectorAll("input, select, textarea")) field.disabled = showService;
+      for (const field of business.querySelectorAll("input, select, textarea")) field.disabled = !showService || !commercial;
+      form.elements.agreement.disabled = !showService;
+      document.getElementById(showService ? "pickup-service-title" : "pickup-details-title").focus();
+    }
+    function continueToService() {
+      if (!form.reportValidity()) return;
+      form.elements.agreement.checked = false;
+      setStep(true);
+    }
+    form.elements.agreement.disabled = true;
+    for (const field of business.querySelectorAll("input, select, textarea")) field.disabled = true;
+    document.getElementById("pickup-next").addEventListener("click", continueToService);
+    back.addEventListener("click", () => setStep(false));
+    submit.disabled = false;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!details.hidden) {
+        continueToService();
+        return;
+      }
+      if (submit.disabled) return;
+      if (!endpoint) {
+        status.textContent = "Online submission is unavailable. Please contact laundrycaddie@arcjacksonville.org.";
+        return;
+      }
+
+      const request = new FormData(form);
+      // The first step is disabled on this screen, so include its validated fields explicitly.
+      for (const field of details.querySelectorAll("input, select, textarea")) {
+        if (field.name && field.value) request.set(field.name, field.value);
+      }
+      request.set("agreement", "I have read and agree to the care standards.");
+      request.set("_subject", "Laundry Caddie Formspree pickup test");
+      request.set("test", "Staff test only. No pickup needed.");
+      submit.disabled = true;
+      back.disabled = true;
+      status.textContent = "Sending your request…";
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          body: request,
+          headers: { Accept: "application/json" }
+        });
+        const result = await response.json();
+        if (!response.ok || result.ok !== true) {
+          throw new Error("Pickup request was not accepted");
+        }
+        status.textContent = "";
+        form.hidden = true;
+        confirmation.hidden = false;
+        document.getElementById("pickup-confirmation-title").focus();
+      } catch {
+        status.textContent = "Formspree did not confirm this test. Check its Submissions and Spam before retrying.";
+      } finally {
+        submit.disabled = false;
+        back.disabled = false;
+      }
+    });
+    document.getElementById("pickup-restart").addEventListener("click", () => {
+      form.reset();
+      confirmation.hidden = true;
+      form.hidden = false;
+      setStep(false);
+    });
+  </script>
+</body>
+</html>
