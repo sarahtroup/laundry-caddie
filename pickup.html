@@ -111,7 +111,9 @@
               <button class="btn" type="submit" disabled>Submit request</button>
             </div>
             <p id="pickup-status" class="form-status" role="status"></p>
-            <a id="pickup-email-fallback" class="btn btn-secondary" hidden>Email this pickup request</a>
+            <div id="pickup-email-fallback" hidden>
+              <a class="btn btn-secondary">Email this pickup request</a>
+            </div>
           </section>
         </form>
         <section id="pickup-confirmation" class="pickup-card pickup-confirmation" aria-labelledby="pickup-confirmation-title" hidden>
@@ -142,6 +144,7 @@
     const endpoint = form.dataset.endpoint;
     const status = document.getElementById("pickup-status");
     const emailFallback = document.getElementById("pickup-email-fallback");
+    const emailLink = emailFallback.querySelector("a");
     const submit = form.querySelector('button[type="submit"]');
     const back = document.getElementById("pickup-back");
     const details = document.getElementById("pickup-details");
@@ -151,7 +154,7 @@
     const confirmation = document.getElementById("pickup-confirmation");
     function setStep(showService) {
       emailFallback.hidden = true;
-      emailFallback.removeAttribute("href");
+      emailLink.removeAttribute("href");
       status.textContent = "";
       const commercial = form.elements.namedItem("type").value === "Business";
       details.hidden = showService;
@@ -194,7 +197,7 @@
       request.set("_subject", "New Laundry Caddie pickup request");
       request.set("_template", "table");
       emailFallback.hidden = true;
-      emailFallback.removeAttribute("href");
+      emailLink.removeAttribute("href");
       submit.disabled = true;
       back.disabled = true;
       status.textContent = "Sending your request…";
@@ -226,7 +229,7 @@
           .map(([name, label]) => `${label}: ${request.get(name)}`)
           .join("\r\n");
         const subject = encodeURIComponent("Laundry Caddie pickup request");
-        emailFallback.href = `mailto:laundrycaddie@arcjacksonville.org?subject=${subject}&body=${encodeURIComponent(body)}`;
+        emailLink.href = `mailto:laundrycaddie@arcjacksonville.org?subject=${subject}&body=${encodeURIComponent(body)}`;
         emailFallback.hidden = false;
         status.textContent = "We couldn’t confirm your online request. Email your completed request instead. Your email app will open with the details filled in. Click Send there.";
       } finally {
