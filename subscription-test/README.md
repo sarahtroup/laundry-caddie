@@ -10,8 +10,13 @@ Set these environment variables on the server:
 
 Run `node subscription-test/server.mjs`, then open `http://localhost:8787/subscription-test/`. Test both plans with Stripe test payment details. Verify the required checkbox, email, phone, and shipping-address collection, and confirm the recipient name appears with the address. Check that the printed terms show the version and acceptance timestamp. Check the corresponding Checkout Session and Subscription metadata in Stripe for the same values. Preserve the original versioned HTML when issuing future terms versions.
 
-## Existing notification workflow
+## Test customer and staff emails
 
-Configure the Laundry Caddie customer and staff notifications from the completed subscription Checkout Session. Send the welcome email once payment is confirmed (including asynchronous confirmation if those payment methods are enabled). Filter to Sessions with Laundry Caddie terms metadata, and use the session ID to avoid duplicate emails. Include the plan, pickup address, next steps, terms version, and acceptance timestamp. Include the private checkout return URL for the printable accepted copy in the emails, or attach a print export of the accepted terms. The printable page itself contains no customer contact details. Confirm receipt in both inboxes during testing.
+This branch includes automatic emails using Resend. Alternatively, use the existing Stripe notification workflow if it can deliver both copies, and leave this webhook unregistered to avoid duplicate messages.
 
-This server must have an HTTPS host for customer-facing use. Before live rollout, confirm both test signups, notification delivery, and any existing gift-card promotion behavior with the new Checkout Sessions. After approval, activate a live-mode implementation and retire the old Laundry Caddie payment links when the replacement is ready.
+- Set `STRIPE_TEST_WEBHOOK_SECRET` from a Stripe test-mode endpoint or Stripe CLI forwarding session.
+- Subscribe to `checkout.session.completed` and `checkout.session.async_payment_succeeded` at `/subscription-test/webhook`.
+- Set `RESEND_API_KEY`, `SUBSCRIPTION_TEST_FROM` (an authorized sender in Resend), and `SUBSCRIPTION_TEST_EMAIL_TO` (an inbox you control).
+- Complete each plan with sample data. Both emails go to the test inbox and are labeled by audience. Open the attached HTML and print it to PDF to check the exact terms, version, and acceptance timestamp.
+
+When testing on a hosted environment, use an HTTPS origin. The checkout and email endpoints accept only test-mode Stripe data. Before enabling production checkout, test both prices, both emails, and gift-card redemption on the new Sessions. A production deployment needs a live Stripe webhook, a verified sender, customer and staff recipient routing, and a retry ledger if notifications can be replayed beyond the email provider’s idempotency window. Retire only the old Laundry Caddie payment links after the replacement has been approved.

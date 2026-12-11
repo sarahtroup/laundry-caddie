@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 
@@ -52,6 +53,7 @@ async function checkout(req, res) {
     mode: 'subscription',
     'line_items[0][price]': prices[plan],
     'line_items[0][quantity]': '1',
+    'name_collection[individual][enabled]': 'true',
     'phone_number_collection[enabled]': 'true',
     'shipping_address_collection[allowed_countries][0]': 'US',
     allow_promotion_codes: 'true',
@@ -60,6 +62,7 @@ async function checkout(req, res) {
   });
   for (const [name, value] of Object.entries({
     laundry_plan: plan,
+    laundry_checkout: 'weekly-subscription',
     terms_version: version,
     terms_accepted_at: acceptedAt,
   })) {
@@ -72,9 +75,105 @@ async function checkout(req, res) {
   res.writeHead(303, { Location: url.href, 'Cache-Control': 'no-store' }).end();
 }
 
+function acceptedSession(session) {
+  const metadata = session.metadata ?? {};
+  return session.status === 'complete' && session.mode === 'subscription' &&
+    metadata.laundry_checkout === 'weekly-subscription' && metadata.terms_version === version &&
+    Object.hasOwn(prices, metadata.laundry_plan) && !Number.isNaN(Date.parse(metadata.terms_accepted_at));
+}
+
+async function printableTerms(session) {
+  const terms = await readFile(new URL(termsPath.slice(1), root), 'utf8');
+  const acceptedAt = new Date(session.metadata.terms_accepted_at).toISOString();
+  return terms.replace('<!-- acceptance-record -->', '<p>Accepted on <time>' + acceptedAt +
+    '</time> (UTC). Use your browser’s Print command to save a copy.</p>');
+}
+
+function validSignature(body, header, secret) {
+  const values = header.split(',');
+  const timestamp = values.find(value => value.startsWith('t='))?.slice(2);
+  if (!/^\d+$/.test(timestamp ?? '') || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  const digest = createHmac('sha256', secret).update(timestamp + '.').update(body).digest();
+  return values.some(value => /^v1=[a-f0-9]{64}$/i.test(value) &&
+    timingSafeEqual(digest, Buffer.from(value.slice(3), 'hex')));
+}
+
+async function notify(session) {
+  const { RESEND_API_KEY, SUBSCRIPTION_TEST_FROM, SUBSCRIPTION_TEST_EMAIL_TO } = process.env;
+  if (!RESEND_API_KEY || !SUBSCRIPTION_TEST_FROM || !SUBSCRIPTION_TEST_EMAIL_TO) {
+    throw new Error('Test email is not configured');
+  }
+  const details = session.customer_details ?? {};
+  const shipping = session.collected_information?.shipping_details ?? session.shipping_details;
+  const address = shipping?.address ?? {};
+  const pickup = [address.line1, address.line2, address.city, address.state, address.postal_code].filter(Boolean).join(', ');
+  const regular = session.metadata.laundry_plan === 'regular';
+  const plan = regular ? 'Regular Bag ($159/month)' : 'Large Bag ($189/month)';
+  const attachment = Buffer.from(await printableTerms(session)).toString('base64');
+  const emails = [
+    ['customer', 'Your Laundry Caddie subscription', [
+      'Thank you for choosing Laundry Caddie. We’ll follow up to confirm your first pickup.',
+      'Plan: ' + plan,
+      'Pickup address: ' + pickup,
+      'Keep the attached terms and care standards for your records.',
+    ]],
+    ['staff', 'New Laundry Caddie subscription', [
+      'Plan: ' + plan,
+      'Name: ' + (details.individual_name || shipping?.name || details.name || ''),
+      'Email: ' + (details.email || ''),
+      'Phone: ' + (details.phone || ''),
+      'Pickup address: ' + pickup,
+    ]],
+  ];
+  for (const [audience, subject, lines] of emails) {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + RESEND_API_KEY,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': 'laundry-subscription/' + session.id + '/' + audience,
+      },
+      body: JSON.stringify({
+        from: SUBSCRIPTION_TEST_FROM,
+        to: [SUBSCRIPTION_TEST_EMAIL_TO],
+        subject: '[TEST · ' + audience + '] ' + subject,
+        text: [...lines, '', 'Terms version: ' + version, 'Accepted: ' + session.metadata.terms_accepted_at].join('\n'),
+        attachments: [{ filename: 'laundry-caddie-accepted-terms.html', content: attachment }],
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error('Test email provider rejected the message');
+  }
+}
+
+async function webhook(req, res) {
+  const secret = process.env.STRIPE_TEST_WEBHOOK_SECRET;
+  if (!secret || !/^(sk|rk)_test_/.test(key ?? '')) return reply(res, 503, 'Stripe test webhook is not configured.');
+  const chunks = [];
+  let length = 0;
+  for await (const chunk of req) {
+    length += chunk.length;
+    if (length > 65536) return reply(res, 413, 'Request too large.');
+    chunks.push(chunk);
+  }
+  const body = Buffer.concat(chunks);
+  if (!validSignature(body, req.headers['stripe-signature'] ?? '', secret)) return reply(res, 400, 'Invalid Stripe signature.');
+  const event = JSON.parse(body.toString('utf8'));
+  const id = event.data?.object?.id ?? '';
+  if (event.livemode !== false || !/^cs_test_\w+$/.test(id) ||
+      !['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type) ||
+      event.data.object.metadata?.laundry_checkout !== 'weekly-subscription') {
+    return reply(res, 200, 'Skipped.');
+  }
+  const session = await stripe('checkout/sessions/' + id);
+  if (acceptedSession(session) && ['paid', 'no_payment_required'].includes(session.payment_status)) await notify(session);
+  return reply(res, 200, 'Processed.');
+}
+
 createServer(async (req, res) => {
   try {
     const url = new URL(req.url, origin);
+    if (req.method === 'POST' && url.pathname === '/subscription-test/webhook') return await webhook(req, res);
     if (req.method === 'POST' && url.pathname === '/subscription-test/checkout') {
       if (req.headers.origin !== origin) return reply(res, 403, 'Open the test signup page first.');
       return await checkout(req, res);
@@ -87,12 +186,8 @@ createServer(async (req, res) => {
       const id = url.searchParams.get('session_id') ?? '';
       if (!/^cs_test_\w+$/.test(id) || !/^(sk|rk)_test_/.test(key ?? '')) return reply(res, 400, 'Invalid test session.');
       const session = await stripe('checkout/sessions/' + id);
-      const acceptedAt = new Date(session.metadata?.terms_accepted_at);
-      if (session.status !== 'complete' || session.metadata?.terms_version !== version || Number.isNaN(+acceptedAt)) {
-        return reply(res, 400, 'No completed test checkout was found.');
-      }
-      const terms = await readFile(new URL(termsPath.slice(1), root), 'utf8');
-      return reply(res, 200, terms.replace('<!-- acceptance-record -->', '<p>Accepted on <time>' + acceptedAt.toISOString() + '</time> (UTC). Use your browser’s Print command to save a copy.</p>'), 'text/html');
+      if (!acceptedSession(session)) return reply(res, 400, 'No completed test checkout was found.');
+      return reply(res, 200, await printableTerms(session), 'text/html');
     }
     const path = url.pathname;
     const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png' };
