@@ -56,7 +56,6 @@ async function checkout(req, res) {
     'name_collection[individual][enabled]': 'true',
     'phone_number_collection[enabled]': 'true',
     'shipping_address_collection[allowed_countries][0]': 'US',
-    allow_promotion_codes: 'true',
     success_url: origin + '/subscription-test/accepted?session_id={CHECKOUT_SESSION_ID}',
     cancel_url: origin + '/subscription-test/?plan=' + plan,
   });
