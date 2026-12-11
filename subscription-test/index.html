@@ -64,17 +64,20 @@
           </fieldset>
 
           <div class="care">
-            <h2 class="h3">Using a gift card?</h2>
-            <p>Request your first month with your gift card. We’ll verify the card and confirm the plan with you before setting up any automatic payments.</p>
-            <a class="btn btn-secondary" href="mailto:laundrycaddie@arcjacksonville.org?subject=Gift%20card%20weekly%20plan%20request">Request a weekly plan with a gift card</a>
-          </div>
-
-          <div class="care">
             <h2 class="h3">Weekly service and terms</h2>
             <p>Your monthly price covers 50 service weeks a year. We close for Thanksgiving and Christmas weeks.</p>
             <div class="check-field">
               <input id="care-ok" type="checkbox" name="terms" value="weekly-v1" required>
               <label for="care-ok">I agree to the <a href="/subscription-terms-weekly-v1.html" target="_blank" rel="noopener">Weekly Subscription Terms &amp; Care Standards</a>.</label>
+            </div>
+          </div>
+
+          <div class="care">
+            <h2 class="h3">Using a Gift Up gift card?</h2>
+            <p>Enter your gift card code in Stripe’s promo code field. Stripe’s <strong>Subscribe</strong> button starts your weekly plan. The gift card applies to eligible charges. We’ll contact you before renewal to confirm whether you want to continue.</p>
+            <div class="check-field">
+              <input id="gift-card-signup" type="checkbox" name="gift_card_signup" value="yes">
+              <label for="gift-card-signup">I’m using a Laundry Caddie gift card.</label>
             </div>
           </div>
 

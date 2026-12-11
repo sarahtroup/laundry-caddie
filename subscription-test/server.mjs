@@ -56,11 +56,14 @@ async function checkout(req, res) {
     'name_collection[individual][enabled]': 'true',
     'phone_number_collection[enabled]': 'true',
     'shipping_address_collection[allowed_countries][0]': 'US',
+    allow_promotion_codes: 'true',
+    'custom_text[submit][message]': 'Using a Laundry Caddie gift card? Enter the code above. We’ll contact you before renewal to confirm whether you want to continue.',
     success_url: origin + '/subscription-test/accepted?session_id={CHECKOUT_SESSION_ID}',
     cancel_url: origin + '/subscription-test/?plan=' + plan,
   });
   for (const [name, value] of Object.entries({
     laundry_plan: plan,
+    gift_card_signup: fields.get('gift_card_signup') === 'yes' ? 'yes' : 'no',
     laundry_checkout: 'weekly-subscription',
     terms_version: version,
     terms_accepted_at: acceptedAt,
@@ -109,11 +112,13 @@ async function notify(session) {
   const regular = session.metadata.laundry_plan === 'regular';
   const plan = regular ? 'Regular Bag ($159/month)' : 'Large Bag ($189/month)';
   const attachment = Buffer.from(await printableTerms(session)).toString('base64');
+  const giftCardSignup = session.metadata.gift_card_signup === 'yes';
   const emails = [
     ['customer', 'Your Laundry Caddie subscription', [
       'Thank you for choosing Laundry Caddie. We’ll follow up to confirm your first pickup.',
       'Plan: ' + plan,
       'Pickup address: ' + pickup,
+      ...(giftCardSignup ? ['We’ll contact you before renewal to confirm whether you want to continue.'] : []),
       'Keep the attached terms and care standards for your records.',
     ]],
     ['staff', 'New Laundry Caddie subscription', [
@@ -121,6 +126,7 @@ async function notify(session) {
       'Name: ' + (details.individual_name || shipping?.name || details.name || ''),
       'Email: ' + (details.email || ''),
       'Phone: ' + (details.phone || ''),
+      ...(giftCardSignup ? ['Gift-card signup: verify redemption and confirm renewal. If the customer does not want to continue, schedule the subscription to end before the next charge.'] : []),
       'Pickup address: ' + pickup,
     ]],
   ];
