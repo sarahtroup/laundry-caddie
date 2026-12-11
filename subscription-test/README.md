@@ -5,7 +5,8 @@ This test flow uses the existing site design. It does not replace the production
 Set these environment variables on the server:
 
 - `STRIPE_TEST_SECRET_KEY` — Stripe test-mode secret or restricted key with access to read prices and read and create Checkout Sessions. Keep it out of GitHub and chat.
-- `STRIPE_TEST_REGULAR_PRICE_ID` and `STRIPE_TEST_LARGE_PRICE_ID` — monthly test price IDs for $159 and $189.
+- `STRIPE_TEST_REGULAR_PRICE_ID=price_1UlZDQHXIPoZAUo1q8B7TJ1G` — Regular, $159 per month.
+- `STRIPE_TEST_LARGE_PRICE_ID=price_1UlZDdHXIPoZAUo1X4EhY1oN` — Large, $189 per month.
 - `SUBSCRIPTION_TEST_ORIGIN` and `PORT` are optional. They default to `http://localhost:8787` and `8787`.
 
 Run `node subscription-test/server.mjs`, then open `http://localhost:8787/subscription-test/`. Test both plans with Stripe test payment details. Verify the required checkbox, email, phone, and shipping-address collection, and confirm the recipient name appears with the address. Check that the printed terms show the version and acceptance timestamp. Check the corresponding Checkout Session and Subscription metadata in Stripe for the same values. Preserve the original versioned HTML when issuing future terms versions.
