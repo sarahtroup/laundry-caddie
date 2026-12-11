@@ -63,6 +63,7 @@
     var care = document.getElementById("care-ok");
     var subStatus = document.getElementById("sub-status");
     subForm.addEventListener("submit", function (e) {
+      if (subForm.hasAttribute("action")) return;
       e.preventDefault();
       if (!care.checked) {
         care.setAttribute("aria-invalid", "true");

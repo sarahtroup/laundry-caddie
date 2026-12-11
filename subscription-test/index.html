@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subscribe | Laundry Caddie</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Choose a Laundry Caddie weekly wash and fold subscription: Regular Bag $159/month or Large Bag $189/month, with free weekly pickup and delivery in Jacksonville, FL.">
+  <meta name="theme-color" content="#005e85">
+  <link rel="icon" href="/assets/laundry-caddie-icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/laundry-caddie-icon-180.png">
+  <link rel="stylesheet" href="/styles.css?v=laundry-caddie-branding">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/index.html" aria-label="Laundry Caddie home">
+        <img src="/assets/laundry-caddie-logo.webp" alt="" width="480" height="145">
+      </a>
+      <a class="btn btn-small btn-secondary header-back" href="/index.html#pricing" aria-label="Back to pricing"><span aria-hidden="true">←</span> Pricing</a>
+    </div>
+  </header>
+
+
+  <main id="main" tabindex="-1">
+    <section class="section subscribe" aria-labelledby="sub-title">
+      <div class="container narrow">
+        <p class="eyebrow">Weekly subscription · Stripe test mode</p>
+        <h1 id="sub-title">Start your weekly laundry service</h1>
+        <p class="lead">Free weekly pickup and delivery, a 48-hour turnaround and no contract. Cancel anytime with 7 days' notice.</p>
+
+        <ol class="progress" aria-label="Sign-up steps">
+          <li class="current" aria-current="step"><span>1</span>Choose your bag</li>
+          <li><span>2</span>Details &amp; payment</li>
+          <li><span>3</span>We schedule your pickup</li>
+        </ol>
+
+        <form id="subscribe-form" class="subscribe-form" method="post" action="/subscription-test/checkout">
+          <fieldset class="plan-picker">
+            <legend><h2 class="h3">Choose your bag</h2></legend>
+
+            <label class="plan-option">
+              <input type="radio" name="plan" value="regular">
+              <span class="plan-body">
+                <span class="plan-name">Regular Bag</span>
+                <span class="plan-who">Up to 25 lb per week</span>
+                <span class="plan-price"><strong>$159</strong>/month</span>
+                <span class="plan-avg">Averages $1.53/lb over a year</span>
+              </span>
+            </label>
+
+            <label class="plan-option">
+              <input type="radio" name="plan" value="large" checked>
+              <span class="plan-body">
+                <span class="badge-inline">Best Value</span>
+                <span class="plan-name">Large Bag</span>
+                <span class="plan-who">Up to 40 lb per week</span>
+                <span class="plan-price"><strong>$189</strong>/month</span>
+                <span class="plan-avg">Averages $1.13/lb over a year</span>
+              </span>
+            </label>
+          </fieldset>
+
+          <div class="care">
+            <h2 class="h3">Weekly service and terms</h2>
+            <p>Your monthly price covers 50 service weeks a year. We close for Thanksgiving and Christmas weeks.</p>
+            <div class="check-field">
+              <input id="care-ok" type="checkbox" name="terms" value="weekly-v1" required>
+              <label for="care-ok">I agree to the <a href="/subscription-terms-weekly-v1.html" target="_blank" rel="noopener">Weekly Subscription Terms &amp; Care Standards</a>.</label>
+            </div>
+          </div>
+
+          <div class="care">
+            <h2 class="h3">Using a Gift Up gift card?</h2>
+            <p>Enter your gift card code in Stripe’s promo code field. Stripe’s <strong>Subscribe</strong> button starts your weekly plan. The gift card applies to eligible charges. We’ll contact you before renewal to confirm whether you want to continue.</p>
+            <div class="check-field">
+              <input id="gift-card-signup" type="checkbox" name="gift_card_signup" value="yes">
+              <label for="gift-card-signup">I’m using a Laundry Caddie gift card.</label>
+            </div>
+          </div>
+
+          <div class="summary" aria-live="polite">
+            <p class="summary-line"><span id="sum-plan">Large Bag</span> · weekly pickup &amp; delivery</p>
+            <p class="summary-total"><strong id="sum-price">$189</strong> per month</p>
+          </div>
+
+          <p class="form-status" id="sub-status" role="status" aria-live="polite"></p>
+          <p class="fine-print center">Laundry Caddie is a social enterprise of The Arc Jacksonville. You’ll see The Arc Jacksonville at checkout. Enter your laundry pickup address in the shipping address field.</p>
+          <button class="btn btn-large btn-block" type="submit" disabled>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+            Continue to secure checkout
+          </button>
+          <p class="fine-print center">Payments are processed securely by Stripe. Laundry Caddie never sees your full card number.</p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-brand">Laundry Caddie</p>
+        <p>Laundry made easy. Lives made better.</p>
+      </div>
+      <div>
+        <p>Laundry Caddie is a social enterprise of <a href="https://arcjacksonville.org/">The Arc Jacksonville</a>, creating paid jobs for adults with intellectual and developmental differences.</p>
+        <p>&copy; <span id="year">2026</span> The Arc Jacksonville. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/script.js?v=subscription-terms-test" defer></script>
+</body>
+</html>
