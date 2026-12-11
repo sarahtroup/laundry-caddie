@@ -67,7 +67,7 @@
       if (!care.checked) {
         care.setAttribute("aria-invalid", "true");
         subStatus.className = "form-status err";
-        subStatus.textContent = "Please confirm you've read how we care for your laundry.";
+        subStatus.textContent = "Please agree to the Weekly Subscription Terms & Care Standards.";
         care.focus();
         return;
       }
