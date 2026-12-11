@@ -57,6 +57,7 @@ async function checkout(req, res) {
     'phone_number_collection[enabled]': 'true',
     'shipping_address_collection[allowed_countries][0]': 'US',
     allow_promotion_codes: 'true',
+    payment_method_collection: 'if_required',
     'custom_text[submit][message]': 'Using a Laundry Caddie gift card? Enter the code above. We’ll contact you before renewal to confirm whether you want to continue.',
     success_url: origin + '/subscription-test/accepted?session_id={CHECKOUT_SESSION_ID}',
     cancel_url: origin + '/subscription-test/?plan=' + plan,

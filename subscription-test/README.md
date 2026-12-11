@@ -24,3 +24,5 @@ When testing on a hosted environment, use an HTTPS origin. The checkout and emai
 ## Gift-card signups
 
 Gift Up codes still go in Stripe’s promo-code field. The optional gift-card checkbox flags the signup for staff follow-up, and Stripe displays an explanation near its Subscribe button. Staff should confirm Gift Up redemption, check the next charge date, and schedule cancellation at the end of the covered billing period if the customer does not opt in to continue. For a gift card covering the first billing period only, use **Cancel at end of billing period** in Stripe. The checkbox is a follow-up signal, not proof of redemption or an automatic billing change. Check the Stripe discount and Gift Up records as well.
+
+For gift-card testing, use a code that covers the full initial amount and verify Checkout shows $0 due, permits completion without a payment method, and still sends both test emails. Also use a partial-value code and verify Stripe collects payment for the remaining amount. A subscription can still produce a renewal invoice, so keep the staff renewal check in place.
